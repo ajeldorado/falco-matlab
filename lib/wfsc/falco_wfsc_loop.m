@@ -201,7 +201,21 @@ if mp.flagSaveWS
 
     fnAll = fullfile(mp.path.ws,[mp.runLabel, '_all.mat']);
     disp(['Saving entire workspace to file ' fnAll '...'])
-    save(fnAll);
+    % mp.tb is a live hardware handle. save() walks into it and invokes
+    % its (and its nested axes') property getters even though
+    % Ctb.saveobj only snapshots a few cached fields -- saveobj does NOT
+    % shield live objects from being touched during save(). If any axis
+    % controller is unreachable (e.g. FPM/FS/CAMZ powered off), that
+    % getter call hangs or errors, so save(fnAll) can hang here. Null out
+    % mp.tb before saving the whole workspace, excluding the temp
+    % variable holding the live handle so it isn't walked either, then
+    % restore mp.tb afterward.
+    tb_live = mp.tb;
+    mp.tb = [];
+    varsToSave = setdiff(who, {'tb_live'});
+    save(fnAll, varsToSave{:});
+    mp.tb = tb_live;
+    clear tb_live varsToSave;
     fprintf('done.\n\n')
 else
     disp('Entire workspace NOT saved because mp.flagSaveWS==false')

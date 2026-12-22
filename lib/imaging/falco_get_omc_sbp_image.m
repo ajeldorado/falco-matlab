@@ -177,10 +177,7 @@ function [normI, fn_fits] = falco_get_omc_sbp_image(mp,si)
     % Note: this uses all the image outside the FS, whereas sciCam_autobias
     % uses only a symmetric square outside the FS. So, biascheck here is
     % not zero when sciCam_autobias() is used.
-    % mp.tb.fpm.poweredon is checked (not mp.tb.fs.poweredon) because FS
-    % and FPM share the same power strip outlets, and only Cfpm currently
-    % keeps its cached poweredon state reliably in sync
-    if mp.tb.fpm.poweredon && all(abs(mp.tb.fs.xyz - struct2array(mp.tb.Settings.fs.in)) < 1e-3) % 1 um tolerance
+    if mp.tb.fs.poweredon && all(abs(mp.tb.fs.xyz - struct2array(mp.tb.Settings.fs.in)) < 1e-3) % 1 um tolerance
         % then field stop is in
         % make mask that covers the dark hole plus a generous padding
         se = strel('square', 2*tb.info.biascheck_npad+1);
